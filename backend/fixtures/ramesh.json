@@ -1,0 +1,14 @@
+{
+  "facts": {
+    "policy_start": "2021-01-10",
+    "admission_date": "2026-03-15",
+    "rejection_reason": "Non-disclosure of pre-existing disease (Hypertension)",
+    "cited_clause": "4.2",
+    "claim_amount": 350000,
+    "continuous_cover": true,
+    "fraud_alleged": false,
+    "accident": false
+  },
+  "claim_number": "88412",
+  "expected_verdict": "INVALID_REJECTION"
+}

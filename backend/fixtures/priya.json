@@ -1,0 +1,13 @@
+{
+  "facts": {
+    "policy_start": "2026-05-01",
+    "admission_date": "2026-05-18",
+    "rejection_reason": "Initial 30-day waiting period",
+    "cited_clause": null,
+    "claim_amount": null,
+    "continuous_cover": true,
+    "fraud_alleged": false,
+    "accident": false
+  },
+  "expected_verdict": "LIKELY_VALID"
+}
