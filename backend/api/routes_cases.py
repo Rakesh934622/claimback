@@ -1,5 +1,7 @@
 import json
 import os
+import shutil
+import time
 import uuid
 from pathlib import Path
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
@@ -15,6 +17,7 @@ from verifier.quote_verifier import verify_quotes
 router = APIRouter(prefix="/cases", tags=["cases"])
 
 UPLOAD_ROOT = Path(os.getenv("UPLOAD_DIR", "./uploads"))
+UPLOAD_EXPIRY_HOURS = int(os.getenv("UPLOAD_EXPIRY_HOURS", "24"))
 
 
 class CreateCaseRequest(BaseModel):
@@ -140,3 +143,27 @@ def run_audit(
         quotes=verified_quotes,
         open_questions=result.open_questions,
     )
+
+
+@router.delete("/{case_id}", status_code=204)
+def delete_case(case_id: str, db: Session = Depends(get_db)) -> None:
+    """Delete a case, its database records, and all uploaded PDFs."""
+    case = _get_case_or_404(case_id, db)
+    case_dir = UPLOAD_ROOT / case_id
+    if case_dir.exists():
+        shutil.rmtree(case_dir, ignore_errors=True)
+    db.delete(case)
+    db.commit()
+
+
+def purge_expired_uploads(max_age_hours: int = UPLOAD_EXPIRY_HOURS) -> int:
+    """Remove upload directories older than max_age_hours; returns count removed."""
+    if not UPLOAD_ROOT.exists():
+        return 0
+    cutoff = time.time() - (max_age_hours * 3600)
+    removed = 0
+    for child in UPLOAD_ROOT.iterdir():
+        if child.is_dir() and child.stat().st_mtime < cutoff:
+            shutil.rmtree(child, ignore_errors=True)
+            removed += 1
+    return removed
