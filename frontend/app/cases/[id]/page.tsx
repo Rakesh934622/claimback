@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import VerdictCard from "@/components/VerdictCard";
 import EvidenceCard from "@/components/EvidenceCard";
+import AppealEditor from "@/components/AppealEditor";
 import { fetchCaseAudit } from "@/lib/api";
 import type { CaseSummary } from "@/lib/types";
 
@@ -77,6 +78,8 @@ export default function CasePage() {
                 </p>
               )}
             </section>
+
+            <AppealEditor caseId={caseId} />
           </>
         )}
       </div>
