@@ -1,15 +1,16 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import VerdictCard from "@/components/VerdictCard";
 import EvidenceCard from "@/components/EvidenceCard";
 import AppealEditor from "@/components/AppealEditor";
+import Tracker from "@/components/Tracker";
 import { fetchCaseAudit } from "@/lib/api";
 import type { CaseSummary } from "@/lib/types";
 
-export default function CasePage() {
+function CaseContent() {
   const params = useParams<{ id: string }>();
   const caseId = params?.id ?? "demo";
   const [data, setData] = useState<CaseSummary | null>(null);
@@ -80,9 +81,27 @@ export default function CasePage() {
             </section>
 
             <AppealEditor caseId={caseId} />
+
+            <Tracker caseId={caseId} />
           </>
         )}
       </div>
     </main>
+  );
+}
+
+export default function CasePage() {
+  return (
+    <Suspense
+      fallback={
+        <main className="min-h-screen bg-slate-50 px-4 py-8 text-slate-900">
+          <div className="mx-auto max-w-3xl rounded-xl border border-slate-200 bg-white p-5 text-sm text-slate-600">
+            Loading case...
+          </div>
+        </main>
+      }
+    >
+      <CaseContent />
+    </Suspense>
   );
 }
